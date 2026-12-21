@@ -822,3 +822,14 @@ body.dark-mode .info-table td {
 body.dark-mode .info-table tbody tr:hover {
   background-color: #272d2a;
 }
+
+.edit-btn,
+.delete-btn {
+  display: block;
+  width: 100%;
+  margin: 0;
+}
+
+.edit-btn {
+  margin-bottom: 8px;
+}

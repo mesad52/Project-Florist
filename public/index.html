@@ -35,36 +35,7 @@
     </section>
 
     <h2>Our Flowers</h2>
-
     <section class="products-grid" id="flowers">
-      
-      <div class="product-card">
-        <a href="white.html">
-          <img src="images/whiterose.webp" alt="White Rose">
-        </a>
-        <h3>White Rose Bouquet</h3>
-        <p class="price">1900₺</p>
-        <a href="buy_screen.html?name=White%20Rose%20Bouquet&price=1900%2C00%20TL&img=images/whiterose.webp"><button type="button">Buy Now</button></a>
-      </div>
-
-      <div class="product-card">
-        <a href="red.html">
-          <img src="images/redrose.jpg" alt="Red Rose">
-        </a>
-        <h3>Classic Red Roses</h3>
-        <p class="price">1750₺</p>
-        <a href="buy_screen.html?name=Classic%20Red%20Roses&price=1750%2C00%20TL&img=images/redrose.jpg"><button type="button">Buy Now</button></a>
-      </div>
-
-      <div class="product-card">
-        <a href="tulip.html">
-          <img src="images/tulipbasket.jpg" alt="Tulip Basket">
-        </a>
-        <h3>Spring Tulip Basket</h3>
-        <p class="price">1400₺</p>
-        <a href="buy_screen.html?name=Spring%20Tulip%20Basket&price=1400%2C00%20TL&img=images/tulipbasket.jpg"><button type="button">Buy Now</button></a>
-      </div>
-
     </section>
 
     <section class="comparison-section">
@@ -76,29 +47,35 @@
             <th>Expected Vase Life</th>
             <th>Watering Frequency</th>
             <th>Ideal Placement</th>
+            <th>Stock</th>
+            <th>Actions</th>
           </tr>
         </thead>
-        <tbody>
-          <tr>
-            <td><strong>White Rose Bouquet</strong></td>
-            <td>7 – 10 Days</td>
-            <td>Every 2 Days (Fresh Cut)</td>
-            <td>Cool room, indirect light</td>
-          </tr>
-          <tr>
-            <td><strong>Classic Red Roses</strong></td>
-            <td>8 – 12 Days</td>
-            <td>Every 2 Days</td>
-            <td>Away from direct heat/sun</td>
-          </tr>
-          <tr>
-            <td><strong>Spring Tulip Basket</strong></td>
-            <td>5 – 7 Days</td>
-            <td>Daily (Cold Water)</td>
-            <td>Bright, cool spot</td>
-          </tr>
+        <tbody id="care-table-body">
         </tbody>
       </table>
+    </section>
+
+    <section class="comparison-section" id="manage-flowers">
+      <h2>Manage Bouquet Catalog</h2>
+      <div id="form-message" style="margin-bottom: 12px; font-weight: bold;"></div>
+
+      <form id="flower-form" style="display: grid; gap: 10px; max-width: 600px;">
+        <input type="hidden" id="flower-id">
+
+        <input type="text" id="flower-name" placeholder="Bouquet Name (e.g., Lavender Dream)" required minlength="2">
+        <input type="number" id="flower-price" placeholder="Price (TL)" required min="1">
+        <input type="text" id="flower-image" placeholder="Image path (e.g., images/whiterose.webp)">
+        <input type="text" id="flower-vase-life" placeholder="Expected Vase Life (e.g., 7 – 10 Days)" required>
+        <input type="text" id="flower-watering" placeholder="Watering Frequency (e.g., Every 2 Days)" required>
+        <input type="text" id="flower-placement" placeholder="Ideal Placement (e.g., Cool room)" required>
+        <input type="number" id="flower-stock" placeholder="Stock Quantity (e.g., 10)" required min="0">
+
+        <div style="display: flex; gap: 10px;">
+          <button type="submit" id="save-btn">Add Bouquet</button>
+          <button type="button" id="cancel-edit-btn" style="display: none;">Cancel Edit</button>
+        </div>
+      </form>
     </section>
     <section class="comparison-section">
       <h2>Our Boutique Locations</h2>

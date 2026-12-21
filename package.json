@@ -1,0 +1,27 @@
+{
+  "name": "project-florist",
+  "version": "1.0.0",
+  "description": "Aura Florist is a frontend website prototype for a local flower shop. Many small florist websites lack clear bouquet care guides or make customers re-select items during checkout. This project solves that by offering a simple, multi-page storefront where users can browse bouquets, view care tips and branch locations, and calculate their order total automatically.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mesad52/Project-Florist.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/mesad52/Project-Florist/issues"
+  },
+  "homepage": "https://github.com/mesad52/Project-Florist#readme",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongodb": "^7.10.1"
+  }
+}
