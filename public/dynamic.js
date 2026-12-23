@@ -111,6 +111,8 @@ function getDetailPage(name) {
   if (lower.includes('white rose')) return 'white.html';
   if (lower.includes('red rose')) return 'red.html';
   if (lower.includes('tulip')) return 'tulip.html';
+  if (lower.includes('chamomile')) return 'chamomile.html';
+  if (lower.includes('lavender')) return 'lavender.html';
   return null;
 }
 
