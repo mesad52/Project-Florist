@@ -100,8 +100,6 @@ function showMessage(text, isError = false) {
 function resetForm() {
   flowerForm.reset();
   fields.id.value = '';
-  fields.image.value = 'images/whiterose.webp';
-  fields.stockQty.value = 10;
   saveBtn.textContent = 'Add Bouquet';
   cancelEditBtn.style.display = 'none';
 }
