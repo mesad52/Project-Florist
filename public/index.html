@@ -61,23 +61,6 @@
 
     <section class="comparison-section" id="manage-flowers">
       <h2>Manage Bouquet Catalog</h2>
-      <section class="comparison-section" id="recent-orders">
-        <h2>Recent Orders</h2>
-        <table class="info-table">
-          <thead>
-            <tr>
-              <th>Customer</th>
-              <th>Bouquet</th>
-              <th>Qty</th>
-              <th>Total</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="orders-table-body">
-            <tr><td colspan="5">Loading orders...</td></tr>
-          </tbody>
-        </table>
-      </section>
       <div id="form-message" style="margin-bottom: 12px; font-weight: bold;"></div>
 
       <form id="flower-form" style="display: grid; gap: 10px; max-width: 600px;">
@@ -97,6 +80,58 @@
         </div>
       </form>
     </section>
+
+    <section class="comparison-section" id="recent-orders">
+      <h2>Recent Orders</h2>
+      <table class="info-table">
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Bouquet</th>
+            <th>Qty</th>
+            <th>Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="orders-table-body">
+          <tr><td colspan="5">Loading orders...</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="comparison-section" id="reviews-section">
+      <h2>Customer Reviews</h2>
+      <div id="review-message" style="margin-bottom: 12px; font-weight: bold;"></div>
+
+      <form id="review-form" style="display: grid; gap: 10px; max-width: 600px; margin-bottom: 24px;">
+        <input type="text" id="reviewer-name" placeholder="Your Name" required minlength="2">
+        <input type="text" id="review-bouquet" placeholder="Bouquet Name (e.g., Classic Red Roses)" required>
+        <select id="review-rating" required>
+          <option value="5">5 Stars — Loved it</option>
+          <option value="4">4 Stars — Great</option>
+          <option value="3">3 Stars — Good</option>
+          <option value="2">2 Stars — Okay</option>
+          <option value="1">1 Star — Needs improvement</option>
+        </select>
+        <textarea id="review-comment" rows="3" placeholder="Share your experience..." required></textarea>
+        <button type="submit">Submit Review</button>
+      </form>
+
+      <table class="info-table">
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Bouquet</th>
+            <th>Rating</th>
+            <th>Comment</th>
+          </tr>
+        </thead>
+        <tbody id="reviews-table-body">
+          <tr><td colspan="4">Loading reviews...</td></tr>
+        </tbody>
+      </table>
+    </section>
+
     <section class="comparison-section">
       <h2>Our Boutique Locations</h2>
       <table class="info-table">

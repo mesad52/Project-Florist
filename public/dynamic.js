@@ -351,3 +351,73 @@ async function loadOrders() {
 }
 
 loadOrders();
+
+const reviewForm = document.getElementById('review-form');
+const reviewsTableBody = document.getElementById('reviews-table-body');
+const reviewMessage = document.getElementById('review-message');
+
+async function loadReviews() {
+  if (!reviewsTableBody) return;
+  try {
+    const res = await fetch('/api/reviews');
+    if (!res.ok) throw new Error('Failed to load reviews.');
+    const reviews = await res.json();
+
+    reviewsTableBody.innerHTML = '';
+    if (reviews.length === 0) {
+      reviewsTableBody.innerHTML = '<tr><td colspan="4">No reviews yet. Be the first to leave one!</td></tr>';
+      return;
+    }
+
+    reviews.forEach(review => {
+      const stars = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td><strong>${review.reviewerName}</strong></td>
+        <td>${review.bouquetName}</td>
+        <td>${stars}</td>
+        <td>${review.comment}</td>
+      `;
+      reviewsTableBody.appendChild(row);
+    });
+  } catch (err) {
+    reviewsTableBody.innerHTML = '<tr><td colspan="4">Could not load reviews.</td></tr>';
+  }
+}
+
+if (reviewForm) {
+  reviewForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const payload = {
+      reviewerName: document.getElementById('reviewer-name').value.trim(),
+      bouquetName: document.getElementById('review-bouquet').value.trim(),
+      rating: Number(document.getElementById('review-rating').value),
+      comment: document.getElementById('review-comment').value.trim()
+    };
+
+    try {
+      const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to submit review.');
+
+      if (reviewMessage) {
+        reviewMessage.textContent = 'Thank you for your review!';
+        reviewMessage.style.color = '#2e6f40';
+      }
+      reviewForm.reset();
+      loadReviews();
+    } catch (err) {
+      if (reviewMessage) {
+        reviewMessage.textContent = err.message;
+        reviewMessage.style.color = '#c0392b';
+      }
+    }
+  });
+}
+
+loadReviews();

@@ -16,6 +16,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 let flowersCollection;
 let ordersCollection;
 let contactCollection;
+let reviewsCollection;
 
 function validateFlower(body) {
   const errors = [];
@@ -58,10 +59,6 @@ app.post('/api/flowers', async (req, res) => {
       createdAt: new Date()
     };
     const result = await flowersCollection.insertOne(newFlower);
-    await flowersCollection.updateOne(
-      { name: bouquetName.trim() },
-      { $inc: { stockQty: -(Number(quantity) || 1) } }
-    );
     res.status(201).json({ _id: result.insertedId, ...newFlower });
   } catch (err) {
     res.status(500).json({ error: 'Failed to create flower.' });
@@ -139,6 +136,13 @@ app.post('/api/orders', async (req, res) => {
       createdAt: new Date()
     };
     const result = await ordersCollection.insertOne(newOrder);
+
+    // Subtract ordered quantity from the bouquet's stock
+    await flowersCollection.updateOne(
+      { name: bouquetName.trim() },
+      { $inc: { stockQty: -(Number(quantity) || 1) } }
+    );
+
     res.status(201).json({ _id: result.insertedId, ...newOrder });
   } catch (err) {
     res.status(500).json({ error: 'Failed to save order.' });
@@ -176,6 +180,37 @@ app.post('/api/contact', async (req, res) => {
   }
 });
 
+// --- REVIEWS COLLECTION ---
+app.get('/api/reviews', async (req, res) => {
+  try {
+    const reviews = await reviewsCollection.find({}).sort({ createdAt: -1 }).toArray();
+    res.json(reviews);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch reviews.' });
+  }
+});
+
+app.post('/api/reviews', async (req, res) => {
+  const { reviewerName, bouquetName, rating, comment } = req.body;
+  if (!reviewerName || !bouquetName || !rating || !comment) {
+    return res.status(400).json({ error: 'All review fields are required.' });
+  }
+
+  try {
+    const newReview = {
+      reviewerName: reviewerName.trim(),
+      bouquetName: bouquetName.trim(),
+      rating: Math.min(5, Math.max(1, Number(rating) || 5)),
+      comment: comment.trim(),
+      createdAt: new Date()
+    };
+    const result = await reviewsCollection.insertOne(newReview);
+    res.status(201).json({ _id: result.insertedId, ...newReview });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to save review.' });
+  }
+});
+
 async function start() {
   if (!MONGODB_URI) {
     console.error('Missing MONGODB_URI in environment variables.');
@@ -187,6 +222,7 @@ async function start() {
   flowersCollection = db.collection('flowers');
   ordersCollection = db.collection('orders');
   contactCollection = db.collection('contact');
+  reviewsCollection = db.collection('reviews');
   console.log(`Connected to MongoDB Atlas (${DB_NAME})`);
   app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
 }
