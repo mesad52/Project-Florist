@@ -14,6 +14,8 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 let flowersCollection;
+let ordersCollection;
+let contactCollection;
 
 function validateFlower(body) {
   const errors = [];
@@ -30,7 +32,7 @@ function validateFlower(body) {
   return errors;
 }
 
-// GET - Read all flowers
+// --- FLOWERS COLLECTION ---
 app.get('/api/flowers', async (req, res) => {
   try {
     const flowers = await flowersCollection.find({}).sort({ _id: 1 }).toArray();
@@ -40,7 +42,6 @@ app.get('/api/flowers', async (req, res) => {
   }
 });
 
-// POST - Create a new flower
 app.post('/api/flowers', async (req, res) => {
   const errors = validateFlower(req.body);
   if (errors.length > 0) return res.status(400).json({ errors });
@@ -63,7 +64,6 @@ app.post('/api/flowers', async (req, res) => {
   }
 });
 
-// PUT - Update an existing flower
 app.put('/api/flowers/:id', async (req, res) => {
   if (!ObjectId.isValid(req.params.id)) {
     return res.status(400).json({ error: 'Invalid flower ID.' });
@@ -94,7 +94,6 @@ app.put('/api/flowers/:id', async (req, res) => {
   }
 });
 
-// DELETE - Delete a flower
 app.delete('/api/flowers/:id', async (req, res) => {
   if (!ObjectId.isValid(req.params.id)) {
     return res.status(400).json({ error: 'Invalid flower ID.' });
@@ -108,6 +107,71 @@ app.delete('/api/flowers/:id', async (req, res) => {
   }
 });
 
+// --- ORDERS COLLECTION ---
+app.get('/api/orders', async (req, res) => {
+  try {
+    const orders = await ordersCollection.find({}).sort({ createdAt: -1 }).toArray();
+    res.json(orders);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch orders.' });
+  }
+});
+
+app.post('/api/orders', async (req, res) => {
+  const { customerName, phone, email, bouquetName, quantity, totalPrice } = req.body;
+  if (!customerName || !phone || !email || !bouquetName) {
+    return res.status(400).json({ error: 'Please fill in all required fields.' });
+  }
+
+  try {
+    const newOrder = {
+      customerName: customerName.trim(),
+      phone: phone.trim(),
+      email: email.trim(),
+      bouquetName: bouquetName.trim(),
+      quantity: Number(quantity) || 1,
+      totalPrice: Number(totalPrice) || 0,
+      status: 'Pending',
+      createdAt: new Date()
+    };
+    const result = await ordersCollection.insertOne(newOrder);
+    res.status(201).json({ _id: result.insertedId, ...newOrder });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to save order.' });
+  }
+});
+
+// --- CONTACT COLLECTION ---
+app.get('/api/contact', async (req, res) => {
+  try {
+    const messages = await contactCollection.find({}).sort({ createdAt: -1 }).toArray();
+    res.json(messages);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch messages.' });
+  }
+});
+
+app.post('/api/contact', async (req, res) => {
+  const { name, email, subject, message } = req.body;
+  if (!name || !email || !message) {
+    return res.status(400).json({ error: 'Name, email, and message are required.' });
+  }
+
+  try {
+    const newMessage = {
+      name: name.trim(),
+      email: email.trim(),
+      subject: (subject || 'General Inquiry').trim(),
+      message: message.trim(),
+      createdAt: new Date()
+    };
+    const result = await contactCollection.insertOne(newMessage);
+    res.status(201).json({ _id: result.insertedId, ...newMessage });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to save message.' });
+  }
+});
+
 async function start() {
   if (!MONGODB_URI) {
     console.error('Missing MONGODB_URI in environment variables.');
@@ -117,6 +181,8 @@ async function start() {
   await client.connect();
   const db = client.db(DB_NAME);
   flowersCollection = db.collection('flowers');
+  ordersCollection = db.collection('orders');
+  contactCollection = db.collection('contact');
   console.log(`Connected to MongoDB Atlas (${DB_NAME})`);
   app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
 }
