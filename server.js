@@ -58,6 +58,10 @@ app.post('/api/flowers', async (req, res) => {
       createdAt: new Date()
     };
     const result = await flowersCollection.insertOne(newFlower);
+    await flowersCollection.updateOne(
+      { name: bouquetName.trim() },
+      { $inc: { stockQty: -(Number(quantity) || 1) } }
+    );
     res.status(201).json({ _id: result.insertedId, ...newFlower });
   } catch (err) {
     res.status(500).json({ error: 'Failed to create flower.' });

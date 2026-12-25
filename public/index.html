@@ -39,7 +39,10 @@
     </section>
 
     <section class="comparison-section">
-      <h2>Flower Care &amp; Lifespan Guide</h2>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h2>Flower Care &amp; Lifespan Guide</h2>
+        <button type="button" id="create-new-btn">+ Create New Bouquet</button>
+      </div>
       <table class="info-table">
         <thead>
           <tr>
@@ -58,6 +61,23 @@
 
     <section class="comparison-section" id="manage-flowers">
       <h2>Manage Bouquet Catalog</h2>
+      <section class="comparison-section" id="recent-orders">
+        <h2>Recent Orders</h2>
+        <table class="info-table">
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Bouquet</th>
+              <th>Qty</th>
+              <th>Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="orders-table-body">
+            <tr><td colspan="5">Loading orders...</td></tr>
+          </tbody>
+        </table>
+      </section>
       <div id="form-message" style="margin-bottom: 12px; font-weight: bold;"></div>
 
       <form id="flower-form" style="display: grid; gap: 10px; max-width: 600px;">

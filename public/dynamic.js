@@ -238,3 +238,116 @@ if (cancelEditBtn) {
 }
 
 loadFlowers();
+
+// --- + CREATE NEW BOUQUET BUTTON ---
+const createNewBtn = document.getElementById('create-new-btn');
+if (createNewBtn && flowerForm) {
+  createNewBtn.addEventListener('click', () => {
+    resetForm();
+    showMessage('Fill out the form below to create a new bouquet.');
+    flowerForm.scrollIntoView({ behavior: 'smooth' });
+    fields.name.focus();
+  });
+}
+
+// --- CHECKOUT / ORDERS FORM (buy_screen.html) ---
+const confirmOrderBtn = document.querySelector('.order-confirm-btn');
+const invoiceForm = document.querySelector('.invoice-form');
+
+if (confirmOrderBtn && invoiceForm) {
+  confirmOrderBtn.addEventListener('click', async () => {
+    const customerName = document.getElementById('full-name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const bouquetName = document.getElementById('buy-name').textContent.trim();
+    const quantity = Number(document.querySelector('.qty-count').textContent) || 1;
+    const totalPrice = parseFloat(document.getElementById('buy-price').textContent.replace(',', '.')) || 0;
+
+    if (!customerName || !phone || !email) {
+      alert('Please fill in your name, phone number, and email.');
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ customerName, phone, email, bouquetName, quantity, totalPrice })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Order failed.');
+
+      alert(`Order confirmed for ${customerName}! Saved to database.`);
+      invoiceForm.reset();
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+}
+
+// --- CONTACT FORM (contact_us.html) ---
+const contactForm = document.querySelector('.contact-form');
+
+if (contactForm) {
+  contactForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById('contact-name').value.trim();
+    const email = document.getElementById('contact-email').value.trim();
+    const subject = document.getElementById('contact-subject').value.trim();
+    const message = document.getElementById('contact-msg').value.trim();
+
+    if (!name || !email || !message) {
+      alert('Please fill in your name, email, and message.');
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, subject, message })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to send message.');
+
+      alert(`Thanks ${name}! Your message has been saved.`);
+      contactForm.reset();
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+}
+
+const ordersTableBody = document.getElementById('orders-table-body');
+
+async function loadOrders() {
+  if (!ordersTableBody) return;
+  try {
+    const res = await fetch('/api/orders');
+    if (!res.ok) throw new Error('Failed to load orders.');
+    const orders = await res.json();
+
+    ordersTableBody.innerHTML = '';
+    if (orders.length === 0) {
+      ordersTableBody.innerHTML = '<tr><td colspan="5">No orders yet. Place one from the catalog!</td></tr>';
+      return;
+    }
+
+    orders.forEach(order => {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td><strong>${order.customerName}</strong></td>
+        <td>${order.bouquetName}</td>
+        <td>${order.quantity}</td>
+        <td>${order.totalPrice}₺</td>
+        <td>${order.status || 'Pending'}</td>
+      `;
+      ordersTableBody.appendChild(row);
+    });
+  } catch (err) {
+    ordersTableBody.innerHTML = '<tr><td colspan="5">Could not load orders.</td></tr>';
+  }
+}
+
+loadOrders();
